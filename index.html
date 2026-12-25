@@ -734,7 +734,7 @@ async function requestCode(phone, out) {
   const r = await post('/code', { phone });
   if (!r.ok) { out.className = 'err'; out.textContent = tr(r.data.error); return; }
   out.textContent = '';
-  toast(tr('Код отправлен по SMS'), 10000);
+  toast(r.data.demo ? tr('Ваш код') + ': ' + r.data.demo : tr('Код отправлен по SMS'), 10000);
 }
 
 // ---------- вход и регистрация ----------
@@ -764,7 +764,7 @@ $('forgot').onclick = () => {
   const msg = el('p', { className: 'err', role: 'alert' });
   dialog(tr('Забыли пароль?'), phone.node, btn(tr('Получить код по SMS'), async () => {
     const r = await post('/code', { phone: phone.value, reset: true });
-    msg.textContent = !r.ok ? tr(r.data.error) : tr('Код отправлен по SMS');
+    msg.textContent = !r.ok ? tr(r.data.error) : r.data.demo ? tr('Ваш код') + ': ' + r.data.demo : tr('Код отправлен по SMS');
   }, 'alt'), code, pw, msg, btn(tr('Сохранить'), async () => {
     const r = await post('/reset', { phone: phone.value, code: code.value, password: pw.value });
     if (!r.ok) return msg.textContent = tr(r.data.error);
@@ -1019,7 +1019,7 @@ function renderSettings() {
         // номер изменён: подтверждаем его кодом
         const sent = await post('/code', { phone: phone.value });
         if (!sent.ok) return err.textContent = tr(sent.data.error);
-        toast(tr('Код отправлен по SMS'), 10000);
+        toast(sent.data.demo ? tr('Ваш код') + ': ' + sent.data.demo : tr('Код отправлен по SMS'), 10000);
         const code = el('input', { placeholder: tr('Код из SMS'), inputMode: 'numeric', maxLength: 5 }), wrong = el('p', { className: 'err', role: 'alert' });
         dialog(tr('Подтвердите новый номер'), code, wrong, btn(tr('Подтвердить'), () => save(code.value, wrong)));
       }), err);
