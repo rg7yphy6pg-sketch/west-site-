@@ -7,7 +7,7 @@ body{height:100dvh;font:16px system-ui,sans-serif;color:#fff;background:linear-g
 .screen{position:relative;width:100%;max-width:560px;display:flex;flex-direction:column;min-height:0}
 input,button,select,textarea,a.btn{font:inherit;border:0;border-radius:999px;padding:13px 18px}
 input,textarea,select{width:100%;min-width:0;background:#fff;color:#111}textarea{border-radius:20px;resize:none}
-button,a.btn{background:#fff;color:#2a1a8a;font-weight:600;cursor:pointer;flex:none;text-align:center;text-decoration:none;display:block}
+button,a.btn{background:#fff;color:#4e342e;font-weight:600;cursor:pointer;flex:none;text-align:center;text-decoration:none;display:block}
 button.alt{background:rgba(255,255,255,.15);color:#fff}
 .col{display:flex;flex-direction:column;gap:10px}.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
 .round{width:50px;height:50px;padding:0;border-radius:50%}
@@ -27,7 +27,7 @@ button.item{display:flex;align-items:center;gap:12px;text-align:left;width:100%;
 .empty{text-align:center;opacity:.75;margin:30px 0}
 nav{display:flex;padding:6px;gap:4px}nav button{flex:1;background:none;color:#fff;opacity:.6;padding:6px;font-size:12px}nav button span{display:block;font-size:22px}nav button.on{opacity:1;background:rgba(255,255,255,.14)}
 .m{align-self:flex-start;max-width:82%;padding:8px 13px;border-radius:18px;background:#22222b;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.own{align-self:flex-end;background:#4b2bc4}.m .who{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:#b9a6ff;margin-bottom:4px}
+.m.own{align-self:flex-end;background:#6d4c41}.m .who{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:#d7ccc8;margin-bottom:4px}
 .m time{display:block;font-size:11px;opacity:.6;text-align:right}
 .m img.pic,.m video{display:block;max-width:100%;max-height:300px;border-radius:12px}.m audio{display:block;width:240px;max-width:100%}
 #send{padding:10px}#mic.rec{background:#e5334d}
@@ -37,16 +37,16 @@ body.messenger{background:#000}body.messenger .bg{opacity:.06}
 body.wall .bg{opacity:1;background-size:cover!important}body.wall .bg::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.45)}
 body.messenger button.item{background:#17171c}
 body.messenger input,body.messenger textarea,body.messenger select,dialog input,dialog textarea,dialog select{background:#202028;color:#fff}
-body.messenger button:not(.alt):not(.item):not(nav button):not(.avatars button),body.messenger a.btn{background:#7b2ff7;color:#fff}
+body.messenger button:not(.alt):not(.item):not(nav button):not(.avatars button),body.messenger a.btn{background:#6d4c41;color:#fff}
 body.messenger button.blue{background:#1e6bff!important}body.messenger button.red{background:#e5334d!important}
-#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9;background:#fff;color:#1b1466;padding:10px 18px;border-radius:999px;width:max-content;max-width:92vw;text-align:center;font-size:14px}
+#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9;background:#fff;color:#4e342e;padding:10px 18px;border-radius:999px;width:max-content;max-width:92vw;text-align:center;font-size:14px}
 body .avatars.colors button{background:var(--c,#333)!important;border:2px solid rgba(255,255,255,.3)}body .avatars.colors button.on{border:4px solid #fff;box-shadow:0 0 0 2px #1e6bff}
 .cover{flex:none;align-self:stretch;height:150px;border-radius:24px;display:flex;align-items:center;justify-content:center}.cover .ava{border:3px solid rgba(255,255,255,.85)}
 /* нижняя панель всегда серая, настройки всегда белые: обои их не трогают */
 body #app nav{background:#d1d1d6}
 body #app nav button{color:#1c1c1e;background:none}body #app nav button.on{background:#aeaeb2;opacity:1}
 body #app.light{background:#fff;color:#111}
-body #app.light>header>img{opacity:1;background:#3b2bc4;border-radius:50%;padding:3px;height:40px;width:40px}
+body #app.light>header>img{opacity:1;background:#6d4c41;border-radius:50%;padding:3px;height:40px;width:40px}
 body #app.light .page button:not(.blue):not(.red):not(.colors button){background:#e5e5ea;color:#111}
 body #app.light .avatars:not(.colors) button.on{background:#aeaeb2}
 body #app.light input{background:#f2f2f7;color:#111;border:1px solid #d1d1d6}
@@ -56,7 +56,7 @@ body #app.light .blue,body #app.light .red{color:#fff}
 /* плавающая нижняя панель */
 body #app nav{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2;border-radius:999px;padding:5px;background:rgba(236,236,240,.86);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 24px rgba(0,0,0,.28)}
 body #app nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:999px;color:#000;opacity:1;background:none;font-weight:600}
-body #app nav button.on{background:rgba(0,0,0,.09);color:#6a2bea}
+body #app nav button.on{background:rgba(0,0,0,.09);color:#6d4c41}
 nav svg{width:28px;height:28px;fill:currentColor}
 body #app .page{padding-bottom:96px}
 #app .card,dialog .card{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:22px;background:rgba(128,128,128,.18)}
@@ -99,6 +99,7 @@ body .pf .pf-top button{position:absolute;top:14px;background:rgba(255,255,255,.
 body .pf .pf-top button.pf-back{left:14px}body .pf .pf-top button.pf-edit{right:14px}
 .pf-card{margin:14px;background:#fff;border-radius:26px;padding:4px 20px}.pf-card>div{padding:12px 0;border-top:1px solid #d1d1d6}.pf-card>div:first-child{border:0}
 .pf-card small{display:block;font-size:14px}.pf-card span{display:block;font-size:18px;overflow-wrap:anywhere;white-space:pre-wrap}.pf-card .link{color:#6d4c41}.pf-card .closed{color:#e5493a}
+.err{color:#e5334d!important}
 .pf-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 14px 14px}body .pf .pf-acts button{flex:1;background:#fff!important;color:#111!important}body .pf .pf-acts button.red{color:#e5334d!important}
 .pf-tab{margin:0 14px 12px;background:#fff;border-radius:999px;padding:5px;display:flex;justify-content:center}.pf-tab b{background:#e5e5ea;border-radius:999px;padding:9px 22px}.pf-tab span{margin-left:4px}
 .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 30px}
@@ -132,9 +133,11 @@ body #app .swipe button.act{width:72px;border-radius:0;padding:0;background:var(
     <button type="button" class="alt" id="getCode">Получить код по SMS</button>
     <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="Код из SMS">
     <input id="nick" placeholder="Придумайте ник" maxlength="30">
+    <input id="regUsername" placeholder="@username" maxlength="20" autocapitalize="off" spellcheck="false">
+    <p id="regUsernameErr" class="err" role="alert"></p>
     <div id="regAva" class="col"></div>
   </div>
-  <p class="err">ДЕМО: не вводите настоящий пароль</p><button id="go">Войти</button><button type="button" class="alt" id="forgot">Забыли пароль?</button><button type="button" class="alt" id="authBack" hidden>‹ Назад</button>
+  <button id="go">Войти</button><button type="button" class="alt" id="forgot">Забыли пароль?</button><button type="button" class="alt" id="authBack" hidden>‹ Назад</button>
   <p class="err" id="authErr" role="alert"></p>
 </form>
 
@@ -188,7 +191,7 @@ body #app .swipe button.act{width:72px;border-radius:0;padding:0;background:var(
   const AVATARS = ['🐯', '🐱', '🐶', '🦊', '🐼', '🐻', '🐰', '🦁', '🐸', '🐵', '🐨', '🐺'];
   const REACTIONS = ['👍', '👎', '❤️', '🔥', '🤣', '😡', '😭', '🖕🏽', '😮', '🎉', '🙏', '💯'];
   const isColor = c => /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(String(c || ''));
-  const COLORS = ['#1e6bff', '#7b2ff7', '#e5334d', '#ff8a00', '#ffd60a', '#17b26a', '#00b8d9', '#ff4fa3', '#111111', '#ffffff'];
+  const COLORS = ['#1e6bff', '#6d4c41', '#e5334d', '#ff8a00', '#ffd60a', '#17b26a', '#00b8d9', '#ff4fa3', '#111111', '#ffffff'];
   const MEDIA = { 'image/jpeg': 'image', 'image/png': 'image', 'image/webp': 'image', 'image/gif': 'image',
     'video/mp4': 'video', 'video/webm': 'video', 'video/quicktime': 'video',
     'audio/webm': 'audio', 'audio/mp4': 'audio', 'audio/ogg': 'audio', 'audio/mpeg': 'audio' };
@@ -289,7 +292,10 @@ body #app .swipe button.act{width:72px;border-radius:0;padding:0;background:var(
           const bad = takeCode(phone, b.code); if (bad) return fail(bad);
           id = env.uuid();
           const salt = env.token();
-          db.users[id] = { login: phone, nick, username: 'user_' + env.token().slice(0, 8), avatar: b.avatar, contacts: [], blocked: [], coins: 0, gifts: [], salt, hash: env.hashPw(pw, salt) };
+          const username = text(b.username, 30).replace(/^@/, '').toLowerCase();
+          if (!/^[a-z][a-z0-9_]{4,19}$/.test(username)) return fail('Username: 5–20 латинских букв, цифр или _, начинается с буквы');
+          if (byName(username)) return fail('Этот username занят', 409);
+          db.users[id] = { login: phone, nick, username, avatar: b.avatar, contacts: [], blocked: [], coins: 0, gifts: [], salt, hash: env.hashPw(pw, salt) };
         } else if (!id || env.hashPw(pw, db.users[id].salt) !== db.users[id].hash) return fail('Неверный номер или пароль', 401);
         const token = env.token();
         db.sessions[env.sha(token)] = id;
@@ -595,7 +601,7 @@ const lib = { KEYS, LANGS, T };
 if (typeof module === 'object') module.exports = lib; else root.I18N = lib;
 })(this);
 </script><script>
-// ДЕМО: тот же core.js работает в браузере, данные хранятся только на этом устройстве
+// Клиентский режим хранит данные браузера на этом устройстве
 (()=>{let saved={};try{saved=JSON.parse(localStorage.getItem('vest-demo'))||{}}catch{}
 const db={};let tokens=[];const urls={},blobs={},assetIds={},realFetch=window.fetch.bind(window);
 const load=d=>{for(const k in db)delete db[k];Object.assign(db,d.db||{});tokens=d.tokens||[];Object.assign(assetIds,d.files||{});
@@ -641,7 +647,7 @@ return new Response(JSON.stringify(out.body),{status:out.status})};
 <script>
 const $ = id => document.getElementById(id);
 const { COUNTRIES, AVATARS, COLORS, PACKS, GIFTS, FEE, REACTIONS } = VEST;
-const WALLS = ['#4e342e', '#000000', '#37474f', '#1a237e', '#311b92', '#004d40', '#1b5e20', '#880e4f', '#8e1c1c', '#6d4c41'];
+const WALLS = ['#4e342e', '#000000', '#37474f', '#5d4037', '#795548', '#004d40', '#1b5e20', '#8e1c1c', '#6d4c41', '#a1887f'];
 const HOME = '#4e342e';
 let state, es, peer = null, reg = false, adding = false, tab = 'chats', section = null;
 
@@ -726,9 +732,9 @@ function phoneField(full = '', required = true) {
 }
 async function requestCode(phone, out) {
   const r = await post('/code', { phone });
-  if (!r.ok) return out.textContent = tr(r.data.error);
+  if (!r.ok) { out.className = 'err'; out.textContent = tr(r.data.error); return; }
   out.textContent = '';
-  toast(r.data.demo ? tr('Ваш код') + ': ' + r.data.demo : tr('Код отправлен по SMS'), 10000);
+  toast(tr('Код отправлен по SMS'), 10000);
 }
 
 // ---------- вход и регистрация ----------
@@ -740,9 +746,13 @@ function setMode(r) {
 }
 $('tabIn').onclick = () => setMode(false); $('tabReg').onclick = () => setMode(true);
 $('getCode').onclick = () => requestCode(authPhone.value, $('authErr'));
+$('regUsername').oninput = () => {
+  const value = $('regUsername').value.replace(/^@/, '').toLowerCase();
+  $('regUsernameErr').textContent = /^[a-z][a-z0-9_]{4,19}$/.test(value) ? '' : tr('Username: 5–20 латинских букв, цифр или _, начинается с буквы');
+};
 $('auth').onsubmit = async e => {
   e.preventDefault();
-  const r = await post(reg ? '/register' : '/login', { phone: authPhone.value, password: $('password').value, nick: $('nick').value, code: $('code').value, avatar: regAva.value });
+  const r = await post(reg ? '/register' : '/login', { phone: authPhone.value, password: $('password').value, nick: $('nick').value, username: $('regUsername').value, code: $('code').value, avatar: regAva.value });
   if (!r.ok) return $('authErr').textContent = tr(r.data.error);
   $('password').value = $('code').value = ''; await restart();
 };
@@ -754,7 +764,7 @@ $('forgot').onclick = () => {
   const msg = el('p', { className: 'err', role: 'alert' });
   dialog(tr('Забыли пароль?'), phone.node, btn(tr('Получить код по SMS'), async () => {
     const r = await post('/code', { phone: phone.value, reset: true });
-    msg.textContent = !r.ok ? tr(r.data.error) : r.data.demo ? tr('Ваш код') + ': ' + r.data.demo : tr('Код отправлен по SMS');
+    msg.textContent = !r.ok ? tr(r.data.error) : tr('Код отправлен по SMS');
   }, 'alt'), code, pw, msg, btn(tr('Сохранить'), async () => {
     const r = await post('/reset', { phone: phone.value, code: code.value, password: pw.value });
     if (!r.ok) return msg.textContent = tr(r.data.error);
@@ -973,7 +983,12 @@ function renderSettings() {
       btn(tr('Удалить аккаунт'), confirmDelete, 'red'));
   } else if (section === 'profile') {
     const av = avatarField(me.avatar, me.bg || '', me.cover || ''), nick = el('input', { value: me.nick, maxLength: 30, ariaLabel: tr('Ник') });
-    const username = el('input', { value: me.username, maxLength: 20, ariaLabel: 'Username', autocapitalize: 'off' });
+    const username = el('input', { value: '@' + me.username, maxLength: 21, ariaLabel: 'Username', autocapitalize: 'off', spellcheck: 'false' });
+    const usernameHint = el('p', { className: 'err', role: 'alert' });
+    username.oninput = () => {
+      const value = username.value.replace(/^@/, '').toLowerCase();
+      usernameHint.textContent = /^[a-z][a-z0-9_]{4,19}$/.test(value) ? '' : tr('Username: 5–20 латинских букв, цифр или _, начинается с буквы');
+    };
     const bio = el('textarea', { value: me.bio || '', rows: 3, maxLength: 200, placeholder: tr('О себе'), ariaLabel: tr('О себе') });
     const birthday = el('input', { type: 'date', value: me.birthday || '', min: '1900-01-01', max: new Date().toISOString().slice(0, 10), ariaLabel: tr('день рождения') });
     const [h1, h2] = (me.hours || '-').split('-');
@@ -988,7 +1003,7 @@ function renderSettings() {
     const colors = foldPicker(tr('Цвет круга'), av.bg, c => av.setBg(c), tr('Без цвета'));
     const around = foldPicker(tr('Фон вокруг аватарки'), av.cover, c => av.setCover(c), tr('Без фона'));
     box.replaceChildren(back, av.node, around,
-      btn('🖼 ' + tr('Своё фото на фон'), () => pickImage(600, false, d => av.setCover(d)), 'alt'), colors, el('small', {}, tr('Ник')), nick, el('small', {}, 'Username'), username, el('small', {}, tr('О себе')), bio, el('small', {}, tr('день рождения')), birthday, el('small', {}, tr('часы работы')), el('div', { className: 'row' }, from, to), el('small', {}, tr('адрес')), address, mark, el('small', {}, tr('Изменить номер телефона')), phone.node,
+      btn('🖼 ' + tr('Своё фото на фон'), () => pickImage(600, false, d => av.setCover(d)), 'alt'), colors, el('small', {}, tr('Ник')), nick, el('small', {}, 'Username'), username, usernameHint, el('small', {}, tr('О себе')), bio, el('small', {}, tr('день рождения')), birthday, el('small', {}, tr('часы работы')), el('div', { className: 'row' }, from, to), el('small', {}, tr('адрес')), address, mark, el('small', {}, tr('Изменить номер телефона')), phone.node,
       btn(tr('Сохранить'), async () => {
         err.textContent = '';
         const data = { nick: nick.value, username: username.value, avatar: av.value, bg: av.bg, phone: phone.value, bio: bio.value, birthday: birthday.value, hours: from.value && to.value ? from.value + '-' + to.value : '', address: address.value, place };
@@ -1004,7 +1019,7 @@ function renderSettings() {
         // номер изменён: подтверждаем его кодом
         const sent = await post('/code', { phone: phone.value });
         if (!sent.ok) return err.textContent = tr(sent.data.error);
-        toast(sent.data.demo ? tr('Ваш код') + ': ' + sent.data.demo : tr('Код отправлен по SMS'), 10000);
+        toast(tr('Код отправлен по SMS'), 10000);
         const code = el('input', { placeholder: tr('Код из SMS'), inputMode: 'numeric', maxLength: 5 }), wrong = el('p', { className: 'err', role: 'alert' });
         dialog(tr('Подтвердите новый номер'), code, wrong, btn(tr('Подтвердить'), () => save(code.value, wrong)));
       }), err);
@@ -1260,10 +1275,9 @@ function paintReact(box, m) {
 }
 
 // ---------- место на карте ----------
-const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-const mapsName = isApple ? 'Apple Карты' : 'Google Карты';
-const mapLink = place => !place ? (isApple ? 'https://maps.apple.com/' : 'https://www.google.com/maps')
-  : isApple ? `https://maps.apple.com/?ll=${place}&q=${place}` : `https://www.google.com/maps/search/?api=1&query=${place}`;
+const mapsName = 'Google Карты';
+const mapLink = place => !place ? 'https://www.google.com/maps'
+  : `https://www.google.com/maps/search/?api=1&query=${place}`;
 const openMap = place => window.open(mapLink(place), '_blank', 'noopener');
 const parsePlace = text => {
   const m = String(text).replace(/%2C/gi, ',').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
