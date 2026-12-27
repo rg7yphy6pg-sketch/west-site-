@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VEST — общие чаты</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#3e2723;color:#fff;font:16px system-ui,sans-serif}
+    button,input{font:inherit;border:0;border-radius:16px;padding:12px}
+    button{background:#6d4c41;color:#fff;font-weight:650;cursor:pointer}
+    input{width:100%;background:#fff;color:#222}
+    .wrap{width:min(100%,560px);min-height:100vh;margin:auto;display:flex;flex-direction:column;background:#17171c}
+    header{padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #444}
+    h1{font-size:20px;margin:0}.content{padding:16px;display:flex;flex-direction:column;gap:12px}
+    .row{display:flex;gap:8px}.row>*{min-width:0}.grow{flex:1}
+    .muted{color:#bbb;font-size:14px}.error{color:#ff7373;min-height:1.3em;font-size:14px}
+    .item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#27272d}
+    .item span{min-width:0;flex:1}.item small{display:block;color:#bbb}
+    .avatar{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#6d4c41;font-size:23px}
+    #thread{height:min(48vh,440px);overflow:auto;display:flex;flex-direction:column;gap:8px}
+    .bubble{max-width:85%;align-self:flex-start;border-radius:16px;background:#303038;padding:9px 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+    .bubble.mine{align-self:flex-end;background:#6d4c41}
+    .bubble time{display:block;text-align:right;font-size:11px;color:#ddd;margin-top:3px}
+    .hidden{display:none!important}
+    a{color:#d7ccc8}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header><h1>VEST · общие чаты</h1><button id="logout" class="hidden">Выйти</button></header>
+    <section id="auth" class="content">
+      <p class="muted">Создайте общий аккаунт по email или войдите. Для переписки по SMS регистрироваться не нужно.</p>
+      <input id="email" type="email" autocomplete="email" placeholder="Email" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" required>
+      <div id="signupFields" class="hidden">
+        <input id="nickname" maxlength="30" placeholder="Имя или ник">
+        <input id="username" maxlength="20" placeholder="@username" autocapitalize="off" spellcheck="false">
+        <button id="signUp" type="button">Зарегистрироваться</button>
+      </div>
+      <div class="row"><button id="signIn" class="grow">Войти</button><button id="toggleSignup" class="grow" type="button">Регистрация</button></div>
+      <p id="authError" class="error" role="alert"></p>
+      <p class="muted">Если включено подтверждение email, проверьте почту и перейдите по ссылке из письма.</p>
+    </section>
+    <section id="messenger" class="content hidden">
+      <p id="me" class="muted"></p>
+      <div class="row"><input id="lookup" class="grow" placeholder="Найти по @username" autocapitalize="off"><button id="find">Найти</button></div>
+      <p id="status" class="error" role="status"></p>
+      <div id="people" class="content" style="padding:0"></div>
+      <hr style="width:100%;border:0;border-top:1px solid #444">
+      <div id="active" class="muted">Выберите контакт, чтобы открыть переписку</div>
+      <div id="thread"></div>
+      <form id="send" class="row hidden"><input id="message" class="grow" maxlength="2000" placeholder="Сообщение" autocomplete="off"><button>Отправить</button></form>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://uufbradtlyykjcgmoaqp.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_3agqwuWbADnzLNunOMRn9A_Rvz-D2PC';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const $ = id => document.getElementById(id);
+    let user = null, profile = null, active = null, refreshTimer = null;
+    const usernamePattern = /^[a-z][a-z0-9_]{4,19}$/;
+    const escapeText = value => String(value ?? '');
+    function showAuth(message = '') {
+      user = profile = null; active = null;
+      clearInterval(refreshTimer); refreshTimer = null;
+      $('auth').classList.remove('hidden'); $('messenger').classList.add('hidden');
+      $('logout').classList.add('hidden'); $('authError').textContent = message;
+    }
+    function avatar(value) {
+      const el = document.createElement('span'); el.className = 'avatar';
+      el.textContent = value || '🐯'; return el;
+    }
+    function showStatus(message = '') { $('status').textContent = message; }
+    async function signUp() {
+      $('authError').textContent = '';
+      const email = $('email').value.trim().toLowerCase();
+      const password = $('password').value;
+      const nickname = $('nickname').value.trim();
+      const username = $('username').value.trim().replace(/^@/, '').toLowerCase();
+      if (!email || password.length < 8 || nickname.length < 2 || !usernamePattern.test(username)) {
+        $('authError').textContent = 'Укажите email, пароль от 8 символов, имя и username из 5–20 латинских букв, цифр или _.';
+        return;
+      }
+      const { data, error } = await db.auth.signUp({
+        email, password,
+        options: { data: { nickname, username, avatar: '🐯' } }
+      });
+      if (error) { $('authError').textContent = error.message; return; }
+      if (!data.session) {
+        $('authError').textContent = 'Регистрация создана. Проверьте почту и подтвердите email, затем войдите.';
+        return;
+      }
+      await enter(data.user);
+    }
+    async function signIn() {
+      $('authError').textContent = '';
+      const { data, error } = await db.auth.signInWithPassword({
+        email: $('email').value.trim().toLowerCase(), password: $('password').value
+      });
+      if (error) { $('authError').textContent = error.message; return; }
+      await enter(data.user);
+    }
+    async function enter(currentUser) {
+      user = currentUser;
+      const { data, error } = await db.from('profiles').select('id,username,nickname,avatar').eq('id', user.id).single();
+      if (error) { showAuth('Не удалось загрузить профиль: ' + error.message); return; }
+      profile = data;
+      $('me').textContent = profile.nickname + ' · @' + profile.username;
+      $('auth').classList.add('hidden'); $('messenger').classList.remove('hidden');
+      $('logout').classList.remove('hidden'); showStatus('');
+      await loadPeople();
+      if (!refreshTimer) refreshTimer = setInterval(() => loadPeople().then(loadThread), 5000);
+    }
+    async function loadPeople() {
+      if (!user) return;
+      const { data, error } = await db.from('contacts')
+        .select('contact_id,profiles!contacts_contact_id_fkey(id,username,nickname,avatar)')
+        .eq('owner_id', user.id);
+      if (error) { showStatus('Не удалось загрузить контакты: ' + error.message); return; }
+      $('people').replaceChildren(...(data || []).map(row => {
+        const person = row.profiles;
+        const button = document.createElement('button'); button.className = 'item';
+        button.append(avatar(person.avatar));
+        const info = document.createElement('span');
+        const title = document.createElement('b'); title.textContent = escapeText(person.nickname);
+        const sub = document.createElement('small'); sub.textContent = '@' + escapeText(person.username);
+        info.append(title, sub); button.append(info);
+        button.onclick = () => openChat(person);
+        return button;
+      }));
+      if (!(data || []).length) {
+        const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = 'Контактов пока нет — найдите человека по username.';
+        $('people').replaceChildren(empty);
+      }
+    }
+    async function findPerson() {
+      showStatus('');
+      const username = $('lookup').value.trim().replace(/^@/, '').toLowerCase();
+      if (!usernamePattern.test(username)) { showStatus('Введите username: 5–20 символов, латиница, цифры или _.'); return; }
+      const { data: person, error } = await db.from('profiles')
+        .select('id,username,nickname,avatar').eq('username', username).maybeSingle();
+      if (error) { showStatus('Поиск не удался: ' + error.message); return; }
+      if (!person) { showStatus('Пользователь не найден. Попросите его зарегистрироваться и сообщить @username.'); return; }
+      if (person.id === user.id) { showStatus('Это ваш аккаунт.'); return; }
+      const { error: addError } = await db.from('contacts').upsert(
+        { owner_id: user.id, contact_id: person.id }, { onConflict: 'owner_id,contact_id', ignoreDuplicates: true }
+      );
+      if (addError) { showStatus('Не удалось добавить контакт: ' + addError.message); return; }
+      $('lookup').value = '';
+      await loadPeople(); await openChat(person);
+    }
+    async function openChat(person) {
+      active = person;
+      $('active').replaceChildren(avatar(person.avatar), document.createTextNode(person.nickname + ' · @' + person.username));
+      $('send').classList.remove('hidden');
+      await loadThread();
+    }
+    async function loadThread() {
+      if (!user || !active) return;
+      const { data, error } = await db.from('messages').select('id,sender_id,recipient_id,body,created_at')
+        .or(`and(sender_id.eq.${user.id},recipient_id.eq.${active.id}),and(sender_id.eq.${active.id},recipient_id.eq.${user.id})`)
+        .order('created_at', { ascending: true }).limit(500);
+      if (error) { showStatus('Не удалось загрузить сообщения: ' + error.message); return; }
+      const nodes = (data || []).map(message => {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble' + (message.sender_id === user.id ? ' mine' : '');
+        bubble.append(document.createTextNode(escapeText(message.body)));
+        const time = document.createElement('time');
+        time.textContent = new Date(message.created_at).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+        bubble.append(time); return bubble;
+      });
+      $('thread').replaceChildren(...nodes);
+      $('thread').scrollTop = $('thread').scrollHeight;
+    }
+    $('toggleSignup').onclick = () => {
+      $('signupFields').classList.toggle('hidden');
+      $('authError').textContent = '';
+      $('toggleSignup').textContent = $('signupFields').classList.contains('hidden') ? 'Регистрация' : 'Скрыть форму регистрации';
+    };
+    $('signUp').onclick = signUp;
+    $('signIn').onclick = signIn;
+    $('find').onclick = findPerson;
+    $('lookup').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); findPerson(); } };
+    $('send').onsubmit = async event => {
+      event.preventDefault();
+      const body = $('message').value.trim();
+      if (!body || !active) return;
+      const { error } = await db.from('messages').insert({ sender_id: user.id, recipient_id: active.id, body });
+      if (error) { showStatus('Не удалось отправить сообщение: ' + error.message); return; }
+      $('message').value = ''; showStatus(''); await loadThread();
+    };
+    $('logout').onclick = async () => { await db.auth.signOut(); showAuth(); };
+    db.auth.onAuthStateChange((_event, session) => {
+      if (!session) { showAuth(); return; }
+      if (user?.id !== session.user.id) enter(session.user);
+    });
+    (async () => {
+      const { data, error } = await db.auth.getSession();
+      if (error) { showAuth('Не удалось проверить вход: ' + error.message); return; }
+      if (data.session) await enter(data.session.user);
+    })();
+  </script>
+</body>
+</html>
