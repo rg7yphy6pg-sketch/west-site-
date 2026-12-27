@@ -51,6 +51,7 @@
         <button id="signUp" type="button">Зарегистрироваться</button>
       </div>
       <div class="row"><button id="signIn" class="grow">Войти</button><button id="toggleSignup" class="grow" type="button">Регистрация</button></div>
+      <button id="resendConfirmation" type="button" class="muted">Отправить письмо подтверждения повторно</button>
       <p id="authError" class="error" role="alert"></p>
       <p class="muted">Если включено подтверждение email, проверьте почту и перейдите по ссылке из письма.</p>
     </section>
@@ -82,6 +83,8 @@
         return 'Введите корректный email.';
       if (text.includes('email not confirmed') || text.includes('email link'))
         return 'Подтвердите email по ссылке из письма, затем войдите.';
+      if (text.includes('already confirmed') || text.includes('already verified'))
+        return 'Email уже подтверждён. Попробуйте войти.';
       if (code === 'over_email_send_rate_limit' || text.includes('rate limit'))
         return 'Слишком много попыток. Подождите несколько минут и повторите.';
       if (text.includes('invalid login credentials') || text.includes('invalid password'))
@@ -174,6 +177,24 @@
       });
       if (error) { $('authError').textContent = authErrorMessage(error, 'login'); return; }
       await enter(data.user);
+    }
+    async function resendConfirmation() {
+      $('authError').textContent = '';
+      const email = $('email').value.trim().toLowerCase();
+      if (!email) { $('authError').textContent = 'Сначала введите email.'; return; }
+      const button = $('resendConfirmation');
+      button.disabled = true;
+      try {
+        const { error } = await db.auth.resend({
+          type: 'signup',
+          email,
+          options: { emailRedirectTo: new URL('./online.html', location.href).href }
+        });
+        if (error) { $('authError').textContent = authErrorMessage(error, 'signup'); return; }
+        $('authError').textContent = 'Если аккаунт ожидает подтверждения, новое письмо отправлено. Проверьте почту и папку «Спам».';
+      } finally {
+        setTimeout(() => { button.disabled = false; }, 30000);
+      }
     }
     async function enter(currentUser) {
       if (profile?.id === currentUser.id || enteringId === currentUser.id) return;
@@ -282,6 +303,7 @@
     };
     $('signUp').onclick = () => signUp().catch(error => { $('authError').textContent = authErrorMessage(error, 'signup'); });
     $('signIn').onclick = () => signIn().catch(error => { $('authError').textContent = authErrorMessage(error, 'login'); });
+    $('resendConfirmation').onclick = () => resendConfirmation().catch(error => { $('authError').textContent = authErrorMessage(error, 'signup'); });
     $('find').onclick = () => findPerson().catch(error => showStatus(dataErrorMessage(error, 'search')));
     $('lookup').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); findPerson(); } };
     $('send').onsubmit = async event => {
