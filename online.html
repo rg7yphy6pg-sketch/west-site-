@@ -75,6 +75,49 @@
     const avatarOptions = ['🐯','🐱','🐶','🦊','🐼','🐻','🐰','🦁'];
     const usernamePattern = /^[a-z][a-z0-9_]{4,19}$/;
     const escapeText = value => String(value ?? '');
+    function authErrorMessage(error, action) {
+      const text = String(error?.message || '').toLower();
+      const code = String(error?.code || '').toLower();
+      if (code === 'email_address_invalid' || text.includes('invalid email') || text.includes('unable to validate'))
+        return 'Введите корректный email.';
+      if (text.includes('email not confirmed') || text.includes('email link'))
+        return 'Подтвердите email по ссылке из письма, затем войдите.';
+      if (code === 'over_email_send_rate_limit' || text.includes('rate limit'))
+        return 'Слишком много попыток. Подождите несколько минут и повторите.';
+      if (text.includes('invalid login credentials') || text.includes('invalid password'))
+        return 'Неверный email или пароль.';
+      if (text.includes('user already registered') || text.includes('already been registered') || code === 'user_already_exists')
+        return 'Аккаунт с таким email уже существует.';
+      if (text.includes('password') && (text.includes('weak') || text.includes('at least') || text.includes('short')))
+        return 'Пароль должен содержать не менее 8 символов.';
+      if (text.includes('signup not allowed') || text.includes('signups not allowed'))
+        return 'Регистрация сейчас отключена.';
+      if (text.includes('network') || text.includes('fetch') || text.includes('failed'))
+        return 'Нет связи с сервером. Проверьте интернет-соединение.';
+      return action === 'signup' ? 'Не удалось зарегистрироваться. Проверьте данные.' : action === 'login' ? 'Не удалось войти. Проверьте данные.' : 'Произошла ошибка сервиса.';
+    }
+    function dataErrorMessage(error, action) {
+      const text = String(error?.message || '').toLower();
+      const code = String(error?.code || '').toLower();
+      if (text.includes('row-level security') || code === '42501')
+        return 'У вас нет доступа к этому разделу.';
+      if (text.includes('duplicate') || code === '23505')
+        return 'Такой username уже занят или запись уже существует.';
+      if (text.includes('not found') || code === 'pgrst116')
+        return 'Аккаунт или запись не найдена.';
+      if (text.includes('network') || text.includes('fetch') || text.includes('failed'))
+        return 'Нет связи с сервером. Проверьте интернет-соединение.';
+      const names = {
+        profile: 'Не удалось загрузить профиль.',
+        contacts: 'Не удалось загрузить контакты.',
+        search: 'Не удалось выполнить поиск.',
+        add: 'Не удалось добавить контакт.',
+        messages: 'Не удалось загрузить сообщения.',
+        send: 'Не удалось отправить сообщение.',
+        session: 'Не удалось проверить вход.'
+      };
+      return names[action] || 'Произошла ошибка сервиса.';
+    }
     function showAuth(message = '') {
       user = profile = null; active = null;
       clearInterval(refreshTimer); refreshTimer = null;
@@ -117,7 +160,7 @@
           emailRedirectTo: new URL('./online.html', location.href).href
         }
       });
-      if (error) { $('authError').textContent = error.message; return; }
+      if (error) { $('authError').textContent = authErrorMessage(error, 'signup'); return; }
       if (!data.session) {
         $('authError').textContent = 'Регистрация создана. Проверьте почту и подтвердите email, затем войдите.';
         return;
@@ -129,7 +172,7 @@
       const { data, error } = await db.auth.signInWithPassword({
         email: $('email').value.trim().toLowerCase(), password: $('password').value
       });
-      if (error) { $('authError').textContent = error.message; return; }
+      if (error) { $('authError').textContent = authErrorMessage(error, 'login'); return; }
       await enter(data.user);
     }
     async function enter(currentUser) {
@@ -138,7 +181,7 @@
       try {
         user = currentUser;
         const { data, error } = await db.from('profiles').select('id,username,nickname,avatar').eq('id', user.id).single();
-        if (error) { showAuth('Не удалось загрузить профиль: ' + error.message); return; }
+        if (error) { showAuth(dataErrorMessage(error, 'profile')); return; }
         profile = data;
         $('me').textContent = profile.nickname + ' · @' + profile.username;
         $('auth').classList.add('hidden'); $('messenger').classList.remove('hidden');
@@ -152,7 +195,7 @@
       const { data, error } = await db.from('contacts')
         .select('contact_id,profiles!contacts_contact_id_fkey(id,username,nickname,avatar)')
         .eq('owner_id', user.id);
-      if (error) { showStatus('Не удалось загрузить контакты: ' + error.message); return; }
+      if (error) { showStatus(dataErrorMessage(error, 'contacts')); return; }
       $('people').replaceChildren(...(data || []).map(row => {
         const person = row.profiles;
         const button = document.createElement('button'); button.className = 'item';
@@ -175,13 +218,13 @@
       if (!usernamePattern.test(username)) { showStatus('Введите username: 5–20 символов, латиница, цифры или _.'); return; }
       const { data: person, error } = await db.from('profiles')
         .select('id,username,nickname,avatar').eq('username', username).maybeSingle();
-      if (error) { showStatus('Поиск не удался: ' + error.message); return; }
+      if (error) { showStatus(dataErrorMessage(error, 'search')); return; }
       if (!person) { showStatus('Пользователь не найден. Попросите его зарегистрироваться и сообщить @username.'); return; }
       if (person.id === user.id) { showStatus('Это ваш аккаунт.'); return; }
       const { error: addError } = await db.from('contacts').upsert(
         { owner_id: user.id, contact_id: person.id }, { onConflict: 'owner_id,contact_id', ignoreDuplicates: true }
       );
-      if (addError) { showStatus('Не удалось добавить контакт: ' + addError.message); return; }
+      if (addError) { showStatus(dataErrorMessage(addError, 'add')); return; }
       $('lookup').value = '';
       await loadPeople(); await openChat(person);
     }
@@ -196,7 +239,7 @@
       const { data, error } = await db.from('messages').select('id,sender_id,recipient_id,body,created_at')
         .or(`and(sender_id.eq.${user.id},recipient_id.eq.${active.id}),and(sender_id.eq.${active.id},recipient_id.eq.${user.id})`)
         .order('created_at', { ascending: true }).limit(500);
-      if (error) { showStatus('Не удалось загрузить сообщения: ' + error.message); return; }
+      if (error) { showStatus(dataErrorMessage(error, 'messages')); return; }
       const nodes = (data || []).map(message => {
         const bubble = document.createElement('div');
         bubble.className = 'bubble' + (message.sender_id === user.id ? ' mine' : '');
@@ -237,26 +280,26 @@
       image.onerror = () => { URL.revokeObjectURL(url); $('authError').textContent = 'Не удалось прочитать изображение.'; };
       image.src = url;
     };
-    $('signUp').onclick = () => signUp().catch(error => { $('authError').textContent = error.message || 'Не удалось зарегистрироваться.'; });
-    $('signIn').onclick = () => signIn().catch(error => { $('authError').textContent = error.message || 'Не удалось войти.'; });
-    $('find').onclick = () => findPerson().catch(error => showStatus(error.message || 'Не удалось выполнить поиск.'));
+    $('signUp').onclick = () => signUp().catch(error => { $('authError').textContent = authErrorMessage(error, 'signup'); });
+    $('signIn').onclick = () => signIn().catch(error => { $('authError').textContent = authErrorMessage(error, 'login'); });
+    $('find').onclick = () => findPerson().catch(error => showStatus(dataErrorMessage(error, 'search')));
     $('lookup').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); findPerson(); } };
     $('send').onsubmit = async event => {
       event.preventDefault();
       const body = $('message').value.trim();
       if (!body || !active) return;
       const { error } = await db.from('messages').insert({ sender_id: user.id, recipient_id: active.id, body });
-      if (error) { showStatus('Не удалось отправить сообщение: ' + error.message); return; }
+      if (error) { showStatus(dataErrorMessage(error, 'send')); return; }
       $('message').value = ''; showStatus(''); await loadThread();
     };
     $('logout').onclick = async () => { await db.auth.signOut(); showAuth(); };
     db.auth.onAuthStateChange((_event, session) => {
       if (!session) { showAuth(); return; }
-      if (user?.id !== session.user.id) setTimeout(() => enter(session.user).catch(error => showAuth(error.message || 'Не удалось загрузить аккаунт.')), 0);
+      if (user?.id !== session.user.id) setTimeout(() => enter(session.user).catch(error => showAuth(dataErrorMessage(error, 'profile'))), 0);
     });
     (async () => {
       const { data, error } = await db.auth.getSession();
-      if (error) { showAuth('Не удалось проверить вход: ' + error.message); return; }
+      if (error) { showAuth(dataErrorMessage(error, 'session')); return; }
       if (data.session) await enter(data.session.user);
     })();
   </script>
