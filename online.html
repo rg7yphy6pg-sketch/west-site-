@@ -59,7 +59,7 @@
     const SUPABASE_KEY = 'sb_publishable_3agqwuWbADnzLNunOMRn9A_Rvz-D2PC';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const $ = id => document.getElementById(id);
-    let user = null, profile = null, active = null, refreshTimer = null;
+    let user = null, profile = null, active = null, refreshTimer = null, enteringId = null;
     const usernamePattern = /^[a-z][a-z0-9_]{4,19}$/;
     const escapeText = value => String(value ?? '');
     function showAuth(message = '') {
@@ -85,7 +85,10 @@
       }
       const { data, error } = await db.auth.signUp({
         email, password,
-        options: { data: { nickname, username, avatar: '🐯' } }
+        options: {
+          data: { nickname, username, avatar: '🐯' },
+          emailRedirectTo: new URL('./online.html', location.href).href
+        }
       });
       if (error) { $('authError').textContent = error.message; return; }
       if (!data.session) {
@@ -103,15 +106,19 @@
       await enter(data.user);
     }
     async function enter(currentUser) {
-      user = currentUser;
-      const { data, error } = await db.from('profiles').select('id,username,nickname,avatar').eq('id', user.id).single();
-      if (error) { showAuth('Не удалось загрузить профиль: ' + error.message); return; }
-      profile = data;
-      $('me').textContent = profile.nickname + ' · @' + profile.username;
-      $('auth').classList.add('hidden'); $('messenger').classList.remove('hidden');
-      $('logout').classList.remove('hidden'); showStatus('');
-      await loadPeople();
-      if (!refreshTimer) refreshTimer = setInterval(() => loadPeople().then(loadThread), 5000);
+      if (profile?.id === currentUser.id || enteringId === currentUser.id) return;
+      enteringId = currentUser.id;
+      try {
+        user = currentUser;
+        const { data, error } = await db.from('profiles').select('id,username,nickname,avatar').eq('id', user.id).single();
+        if (error) { showAuth('Не удалось загрузить профиль: ' + error.message); return; }
+        profile = data;
+        $('me').textContent = profile.nickname + ' · @' + profile.username;
+        $('auth').classList.add('hidden'); $('messenger').classList.remove('hidden');
+        $('logout').classList.remove('hidden'); showStatus('');
+        await loadPeople();
+        if (!refreshTimer) refreshTimer = setInterval(() => loadPeople().then(loadThread), 5000);
+      } finally { enteringId = null; }
     }
     async function loadPeople() {
       if (!user) return;
@@ -179,9 +186,9 @@
       $('authError').textContent = '';
       $('toggleSignup').textContent = $('signupFields').classList.contains('hidden') ? 'Регистрация' : 'Скрыть форму регистрации';
     };
-    $('signUp').onclick = signUp;
-    $('signIn').onclick = signIn;
-    $('find').onclick = findPerson;
+    $('signUp').onclick = () => signUp().catch(error => { $('authError').textContent = error.message || 'Не удалось зарегистрироваться.'; });
+    $('signIn').onclick = () => signIn().catch(error => { $('authError').textContent = error.message || 'Не удалось войти.'; });
+    $('find').onclick = () => findPerson().catch(error => showStatus(error.message || 'Не удалось выполнить поиск.'));
     $('lookup').onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); findPerson(); } };
     $('send').onsubmit = async event => {
       event.preventDefault();
@@ -194,7 +201,7 @@
     $('logout').onclick = async () => { await db.auth.signOut(); showAuth(); };
     db.auth.onAuthStateChange((_event, session) => {
       if (!session) { showAuth(); return; }
-      if (user?.id !== session.user.id) enter(session.user);
+      if (user?.id !== session.user.id) setTimeout(() => enter(session.user).catch(error => showAuth(error.message || 'Не удалось загрузить аккаунт.')), 0);
     });
     (async () => {
       const { data, error } = await db.auth.getSession();
